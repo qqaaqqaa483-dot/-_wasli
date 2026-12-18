@@ -1,0 +1,621 @@
+ 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وصلي  — مندي ليال اليمن ومأكولات الخالدية</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#d4af37" />
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --card: #1a1a1a;
+      --card-2: #242424;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --crimson: #e11d48;
+      --orange: #f97316;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 100px; }
+    header {
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid var(--gold); }
+    .brand h1 { font-size: 1.15rem; color: var(--gold); }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .icon-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; padding: 16px; }
+    .controls-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .tabs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.88rem;
+    }
+    .tab-btn.active {
+      background: var(--gold); color: #111; border-color: var(--gold);
+    }
+    .search-input {
+      width: 100%; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .restaurant-header {
+      background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(225,29,72,0.12));
+      border: 1px solid rgba(212,175,55,0.32); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .badge {
+      background: var(--gold); color: #111; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem;
+    }
+    .cat-section { margin-bottom: 22px; }
+    .cat-title {
+      font-size: 1rem; font-weight: 800; color: var(--gold);
+      margin-bottom: 10px; padding-right: 8px; border-right: 3px solid var(--crimson);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 12px; }
+    .item-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .item-name { font-size: 1.02rem; font-weight: 700; margin-bottom: 6px; }
+    .price-tag {
+      display: inline-block; background: rgba(225, 29, 72, 0.16); color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.35); padding: 4px 10px; border-radius: 8px;
+      font-weight: 700; font-size: 0.9rem;
+    }
+    .qty-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .btn-add {
+      width: 100%; background: linear-gradient(135deg, var(--orange), var(--crimson));
+      color: #fff; border: none; border-radius: 10px; padding: 9px 12px;
+      font-weight: 700; cursor: pointer;
+    }
+    .qty-box { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-weight: 700; cursor: pointer;
+    }
+    .cart-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: rgba(20, 20, 20, 0.96); border-top: 1px solid var(--gold-soft);
+      padding: 12px 16px;
+    }
+    .cart-inner {
+      max-width: 1020px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 40; display: none;
+    }
+    .drawer {
+      position: fixed; top: 0; bottom: 0; left: 0; width: min(440px, 100vw);
+      background: var(--card); z-index: 50; padding: 18px; overflow-y: auto;
+      display: none; flex-direction: column; gap: 14px; border-right: 1px solid var(--border);
+    }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 440px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    label { font-size: 0.85rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    input {
+      width: 100%; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+    }
+    .rest-group {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .btn-wa {
+      width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+    }
+    .btn-save {
+      width: 100%; background: var(--gold); color: #111; border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 800; cursor: pointer;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icon-192.png" alt="وصلي" />
+      <div>
+        <h1>وصلي</h1>
+        <p>الأنبار - الخالدية</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="openSettingsBtn">⚙️ الإعدادات</button>
+  </header>
+
+  <main class="container">
+    <div class="controls-bar">
+      <div class="tabs-row" id="restaurantTabs">
+        <button class="tab-btn active" data-rest="all">جميع المطاعم</button>
+        <button class="tab-btn" data-rest="yemen">مندي ليال اليمن</button>
+        <button class="tab-btn" data-rest="khalidiya">مأكولات الخالدية</button>
+      </div>
+      <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن وجبة أو قسم..." />
+    </div>
+
+    <div id="menuContainer"></div>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-inner">
+      <div>
+        <div style="font-size: 0.82rem; color: var(--muted);">مجموع السلة</div>
+        <div id="barTotal" style="font-weight: 800; color: var(--gold); font-size: 1.05rem;">0 د.ع</div>
+      </div>
+      <button class="btn-add" style="width: auto; padding: 10px 18px;" id="openCartBtn">
+        🛒 عرض السلة (<span id="barCount">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="cartDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2>سلة الطلبات</h2>
+      <button class="icon-btn" id="closeCartBtn">✕</button>
+    </div>
+    
+    <div class="form-group">
+      <div>
+        <label for="customerAddress">العنوان أو الموقع الدقيق</label>
+        <input type="text" id="customerAddress" placeholder="مثال: الخالدية - قرب دائرة الزراعة" />
+      </div>
+      <div>
+        <label for="driverName">اسم السائق (اختياري)</label>
+        <input type="text" id="driverName" placeholder="مثال: أحمد" />
+      </div>
+      <div>
+        <label for="deliveryTime">وقت التوصيل المقترح (اختياري)</label>
+        <input type="text" id="deliveryTime" placeholder="مثال: بعد 30 دقيقة" />
+      </div>
+      <div>
+        <label for="customerNote">ملاحظات إضافية</label>
+        <input type="text" id="customerNote" placeholder="ملاحظات أخرى..." />
+      </div>
+    </div>
+    <div id="cartGroups" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </aside>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>إعدادات المطاعم والتوصيل</h3>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div>
+        <label for="waYemenInput">رقم واتساب مندي ليال اليمن</label>
+        <input type="text" id="waYemenInput" />
+      </div>
+      <div>
+        <label for="feeYemenInput">أجور توصيل مندي ليال اليمن (د.ع)</label>
+        <input type="number" id="feeYemenInput" min="0" step="250" />
+      </div>
+      <div>
+        <label for="waKhalidiyaInput">رقم واتساب مأكولات الخالدية</label>
+        <input type="text" id="waKhalidiyaInput" />
+      </div>
+      <div>
+        <label for="feeKhalidiyaInput">أجور توصيل مأكولات الخالدية (د.ع)</label>
+        <input type="number" id="feeKhalidiyaInput" min="0" step="250" />
+      </div>
+      <button class="btn-save" id="saveSettingsBtn">حفظ الإعدادات</button>
+    </div>
+  </div>
+
+  <script>
+    const RESTAURANTS = {
+      yemen: {
+        id: "yemen",
+        name: "مندي ليال اليمن",
+        subtitle: "الانبار - الخالديه - مجاور دائرة الزراعة",
+        badge: "التوصيل مجاني داخل الخالديه",
+        defaultPhone: "9647872520230",
+        defaultFee: 0
+      },
+      khalidiya: {
+        id: "khalidiya",
+        name: "مأكولات الخالدية",
+        subtitle: "الانبار - الخالدية - مجاور إعدادية الخالدية",
+        badge: "قائمة منيو متكاملة",
+        defaultPhone: "9647872520230",
+        defaultFee: 0
+      }
+    };
+
+    const MENU_ITEMS = [
+      { id: "y1", rest: "yemen", category: "المندي والحنيذ", name: "مندي نص دجاجه", price: 10000 },
+      { id: "y2", rest: "yemen", category: "المندي والحنيذ", name: "مندي دجاجه كامله", price: 18000 },
+      { id: "y3", rest: "yemen", category: "المندي والحنيذ", name: "حنيذ نص دجاجه", price: 10000 },
+      { id: "y4", rest: "yemen", category: "المندي والحنيذ", name: "حنيذ دجاجه كامله", price: 18000 },
+      { id: "y5", rest: "yemen", category: "المندي والحنيذ", name: "مندي لحم", price: 20000 },
+      { id: "y6", rest: "yemen", category: "المندي والحنيذ", name: "ضلعه", price: 50000 },
+      { id: "y7", rest: "yemen", category: "المندي والحنيذ", name: "كتف", price: 50000 },
+      { id: "y8", rest: "yemen", category: "المشروبات", name: "بيبسي", price: 750 },
+      { id: "y9", rest: "yemen", category: "المشروبات", name: "لبن", price: 1000 },
+
+      { id: "k1", rest: "khalidiya", category: "بركر", name: "بركر لحم", price: 2500 },
+      { id: "k2", rest: "khalidiya", category: "بركر", name: "بركر دجاج", price: 2500 },
+      { id: "k3", rest: "khalidiya", category: "بركر", name: "سموك بركر", price: 2500 },
+      { id: "k4", rest: "khalidiya", category: "بركر", name: "تشيز بركر", price: 3000 },
+      { id: "k5", rest: "khalidiya", category: "بركر", name: "بركر دبل", price: 4500 },
+      { id: "k6", rest: "khalidiya", category: "بركر", name: "لغم بركر", price: 10000 },
+      { id: "k7", rest: "khalidiya", category: "بركر", name: "زنكر", price: 3000 },
+      { id: "k8", rest: "khalidiya", category: "بركر", name: "جكن فرايز", price: 4000 },
+      { id: "k9", rest: "khalidiya", category: "بركر", name: "سكالوب", price: 3000 },
+
+      { id: "k10", rest: "khalidiya", category: "كنتاكي", name: "كنتاكي 3 قطع", price: 6000 },
+      { id: "k11", rest: "khalidiya", category: "كنتاكي", name: "كنتاكي 5 قطع", price: 10000 },
+      { id: "k12", rest: "khalidiya", category: "كنتاكي", name: "كنتاكي 7 قطع", price: 14000 },
+      { id: "k13", rest: "khalidiya", category: "كنتاكي", name: "كنتاكي 10 قطع", price: 20000 },
+
+      { id: "k14", rest: "khalidiya", category: "كرسبي", name: "وجبة كرسبي 10 قطع", price: 15000 },
+      { id: "k15", rest: "khalidiya", category: "كرسبي", name: "وجبة كرسبي 5 قطع", price: 9000 },
+      { id: "k16", rest: "khalidiya", category: "كرسبي", name: "وجبة كرسبي 3 قطع", price: 6000 },
+      { id: "k17", rest: "khalidiya", category: "كرسبي", name: "لفة كرسبي", price: 3000 },
+
+      { id: "k18", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "نص نفر لحم", price: 8000 },
+      { id: "k19", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "نص نفر دجاج", price: 7000 },
+      { id: "k20", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "شاورما لحم", price: 2500 },
+      { id: "k21", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "شاورما دجاج", price: 2000 },
+      { id: "k22", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "صاج لحم", price: 2500 },
+      { id: "k23", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "صاج دجاج", price: 2500 },
+      { id: "k24", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "لغم شاورما", price: 9000 },
+      { id: "k25", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "سندويش مشروم", price: 3500 },
+      { id: "k26", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "وجبة عربي", price: 4500 },
+      { id: "k27", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "وجبة عربي صينية صغير", price: 6000 },
+      { id: "k28", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "وجبة عربي صينية وسط", price: 9000 },
+      { id: "k29", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "وجبة عربي صينية كبير", price: 12000 },
+      { id: "k30", rest: "khalidiya", category: "شاورما وصاج وعربي", name: "وجبة عربي صينية عائلي", price: 17000 },
+
+      { id: "k31", rest: "khalidiya", category: "فلافل", name: "وجبة فلافل", price: 5000 },
+      { id: "k32", rest: "khalidiya", category: "فلافل", name: "فلافل", price: 1000 },
+      { id: "k33", rest: "khalidiya", category: "فلافل", name: "صاج فلافل", price: 1250 },
+
+      { id: "k34", rest: "khalidiya", category: "بيتزا", name: "بيتزا صغير", price: 5000 },
+      { id: "k35", rest: "khalidiya", category: "بيتزا", name: "بيتزا وسط", price: 7000 },
+      { id: "k36", rest: "khalidiya", category: "بيتزا", name: "بيتزا كبير", price: 9000 },
+      { id: "k37", rest: "khalidiya", category: "بيتزا", name: "بيتزا عائلي + بيبسي", price: 11000 },
+      { id: "k38", rest: "khalidiya", category: "بيتزا", name: "بيتزا بيبروني كبير", price: 8000 },
+      { id: "k39", rest: "khalidiya", category: "بيتزا", name: "صاج ايطالي", price: 7000 },
+
+      { id: "k40", rest: "khalidiya", category: "ريزو", name: "ريزو صغير", price: 3000 },
+      { id: "k41", rest: "khalidiya", category: "ريزو", name: "ريزو وسط", price: 4000 },
+      { id: "k42", rest: "khalidiya", category: "ريزو", name: "ريزو كبير", price: 5000 },
+      { id: "k43", rest: "khalidiya", category: "ريزو", name: "ريزو كلاسك", price: 5000 },
+      { id: "k44", rest: "khalidiya", category: "ريزو", name: "ريزو اورجنال", price: 5000 },
+      { id: "k45", rest: "khalidiya", category: "ريزو", name: "ريزو مدخن", price: 5500 },
+      { id: "k46", rest: "khalidiya", category: "ريزو", name: "ريزو سبايسي", price: 6000 },
+
+      { id: "k47", rest: "khalidiya", category: "وجبات دايت", name: "جكن ليمون", price: 5000 },
+      { id: "k48", rest: "khalidiya", category: "وجبات دايت", name: "سلطة جكن سيزر", price: 5000 },
+      { id: "k49", rest: "khalidiya", category: "وجبات دايت", name: "جكن رايز لايت", price: 5000 },
+      { id: "k50", rest: "khalidiya", category: "وجبات دايت", name: "جكن راب", price: 5000 },
+
+      { id: "k51", rest: "khalidiya", category: "المناصف", name: "دجاجة ذبح على المندي", price: 15000 },
+      { id: "k52", rest: "khalidiya", category: "المناصف", name: "نص دجاجة ذبح على المندي", price: 8000 },
+      { id: "k53", rest: "khalidiya", category: "المناصف", name: "دجاجة ذبح سادة", price: 13000 },
+      { id: "k54", rest: "khalidiya", category: "المناصف", name: "نص دجاجة ذبح سادة", price: 7000 },
+      { id: "k55", rest: "khalidiya", category: "المناصف", name: "منسف دجاج دليمية", price: 23000 },
+      { id: "k56", rest: "khalidiya", category: "المناصف", name: "نفر دليمية", price: 4000 },
+
+      { id: "k57", rest: "khalidiya", category: "فنكر", name: "طبق فنكر صغير", price: 2500 },
+      { id: "k58", rest: "khalidiya", category: "فنكر", name: "فنكر بالجبن", price: 1000 },
+
+      { id: "k59", rest: "khalidiya", category: "الفطور الصباحي", name: "كبة سراي لحم عراقي خالص", price: 2500 },
+      { id: "k60", rest: "khalidiya", category: "الفطور الصباحي", name: "مخلمة", price: 2500 },
+      { id: "k61", rest: "khalidiya", category: "الفطور الصباحي", name: "نفر بيض بالدهن", price: 1500 },
+      { id: "k62", rest: "khalidiya", category: "الفطور الصباحي", name: "نفر باكلة", price: 2500 },
+      { id: "k63", rest: "khalidiya", category: "الفطور الصباحي", name: "بيض وعروك", price: 3500 },
+      { id: "k64", rest: "khalidiya", category: "الفطور الصباحي", name: "مخلمة بدون لحم", price: 2000 },
+
+      { id: "k65", rest: "khalidiya", category: "المشروبات والصلصات", name: "بيبسي", price: 500 },
+      { id: "k66", rest: "khalidiya", category: "المشروبات والصلصات", name: "سفن", price: 500 },
+      { id: "k67", rest: "khalidiya", category: "المشروبات والصلصات", name: "ماء", price: 250 },
+      { id: "k68", rest: "khalidiya", category: "المشروبات والصلصات", name: "مدخن", price: 500 },
+      { id: "k69", rest: "khalidiya", category: "المشروبات والصلصات", name: "ريزو", price: 500 },
+      { id: "k70", rest: "khalidiya", category: "المشروبات والصلصات", name: "هني مسترد", price: 500 },
+      { id: "k71", rest: "khalidiya", category: "المشروبات والصلصات", name: "صلصة جبن", price: 500 }
+    ];
+
+    const STORAGE_KEYS = {
+      cart: "wasli_multi_cart_v1",
+      settings: "wasli_multi_settings_v1"
+    };
+
+    let activeRest = "all";
+    let searchQuery = "";
+    let cart = {};
+    let settings = {
+      yemen: { whatsapp: RESTAURANTS.yemen.defaultPhone, fee: RESTAURANTS.yemen.defaultFee },
+      khalidiya: { whatsapp: RESTAURANTS.khalidiya.defaultPhone, fee: RESTAURANTS.khalidiya.defaultFee }
+    };
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings));
+        if (s) {
+          if (s.yemen) {
+            settings.yemen.whatsapp = s.yemen.whatsapp || RESTAURANTS.yemen.defaultPhone;
+            settings.yemen.fee = Number(s.yemen.fee) || 0;
+          }
+          if (s.khalidiya) {
+            settings.khalidiya.whatsapp = s.khalidiya.whatsapp || RESTAURANTS.khalidiya.defaultPhone;
+            settings.khalidiya.fee = Number(s.khalidiya.fee) || 0;
+          }
+        }
+      } catch (e) {}
+      try {
+        const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.cart));
+        if (c && typeof c === "object") cart = c;
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+    }
+
+    function formatIQD(num) {
+      return Number(num || 0).toLocaleString("en-US") + " د.ع";
+    }
+
+    function changeQty(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      saveState();
+      renderAll();
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("menuContainer");
+      const q = searchQuery.trim().toLowerCase();
+      const restKeys = activeRest === "all" ? ["yemen", "khalidiya"] : [activeRest];
+
+      let html = "";
+      restKeys.forEach((rKey) => {
+        const restInfo = RESTAURANTS[rKey];
+        const filtered = MENU_ITEMS.filter((item) => {
+          if (item.rest !== rKey) return false;
+          if (!q) return true;
+          return item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || restInfo.name.toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) return;
+
+        html += `
+          <div class="restaurant-header">
+            <div>
+              <h2 style="color:var(--gold); font-size:1.1rem;">${restInfo.name}</h2>
+              <div style="color:var(--muted); font-size:0.82rem;">${restInfo.subtitle}</div>
+            </div>
+            <span class="badge">${restInfo.badge}</span>
+          </div>
+        `;
+
+        const categories = [...new Set(filtered.map((i) => i.category))];
+        categories.forEach((cat) => {
+          const catItems = filtered.filter((i) => i.category === cat);
+          html += `<section class="cat-section"><h3 class="cat-title">${cat}</h3><div class="grid">`;
+          catItems.forEach((item) => {
+            const qty = cart[item.id] || 0;
+            const actionHtml = qty === 0
+              ? `<button class="btn-add" onclick="changeQty('${item.id}', 1)">أضف إلى السلة</button>`
+              : `<div class="qty-controls">
+                   <span style="font-size:0.84rem; color:var(--muted);">الكمية:</span>
+                   <div class="qty-box">
+                     <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+                     <strong>${qty}</strong>
+                     <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+                   </div>
+                 </div>`;
+            html += `
+              <div class="item-card">
+                <div>
+                  <div class="item-name">${item.name}</div>
+                  <span class="price-tag">${formatIQD(item.price)}</span>
+                </div>
+                ${actionHtml}
+              </div>
+            `;
+          });
+          html += `</div></section>`;
+        });
+      });
+
+      if (!html) {
+        html = `<p style="text-align:center; color:var(--muted); padding:32px 0;">لا توجد أصناف مطابقة للبحث.</p>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderCart() {
+      const groupsEl = document.getElementById("cartGroups");
+      let totalCount = 0;
+      let totalAll = 0;
+      let groupsHtml = "";
+
+      ["yemen", "khalidiya"].forEach((rKey) => {
+        const restItems = MENU_ITEMS.filter((i) => i.rest === rKey && (cart[i.id] || 0) > 0);
+        if (restItems.length === 0) return;
+
+        let sub = 0;
+        let itemsHtml = "";
+        restItems.forEach((item) => {
+          const qty = cart[item.id];
+          const line = item.price * qty;
+          sub += line;
+          totalCount += qty;
+          itemsHtml += `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border);">
+              <div>
+                <div style="font-weight:700; font-size:0.92rem;">${item.name}</div>
+                <div style="font-size:0.8rem; color:var(--muted);">${formatIQD(item.price)} × ${qty} = ${formatIQD(line)}</div>
+              </div>
+              <div class="qty-box">
+                <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+                <strong>${qty}</strong>
+                <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        });
+
+        const fee = Number(settings[rKey]?.fee || 0);
+        const grand = sub + fee;
+        totalAll += grand;
+
+        groupsHtml += `
+          <div class="rest-group">
+            <div style="font-weight:800; color:var(--gold);">${RESTAURANTS[rKey].name}</div>
+            ${itemsHtml}
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+              <span>التوصيل</span>
+              <span>${fee === 0 ? "مجاني" : formatIQD(fee)}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-weight:800;">
+              <span>إجمالي ${RESTAURANTS[rKey].name}</span>
+              <span style="color:var(--gold);">${formatIQD(grand)}</span>
+            </div>
+            <button class="btn-wa" onclick="sendRestaurantOrder('${rKey}')">
+              إرسال طلب ${RESTAURANTS[rKey].name} عبر واتساب
+            </button>
+          </div>
+        `;
+      });
+
+      if (!groupsHtml) {
+        groupsHtml = `<p style="text-align:center; color:var(--muted); padding:24px 0;">السلة فارغة حالياً</p>`;
+      }
+      groupsEl.innerHTML = groupsHtml;
+      document.getElementById("barCount").textContent = totalCount;
+      document.getElementById("barTotal").textContent = formatIQD(totalAll);
+    }
+
+    function sendRestaurantOrder(rKey) {
+      const restItems = MENU_ITEMS.filter((i) => i.rest === rKey && (cart[i.id] || 0) > 0);
+      if (restItems.length === 0) return;
+
+      let sub = 0;
+      const lines = [`*طلب جديد عبر تطبيق وصلي — ${RESTAURANTS[rKey].name}*`, ""];
+      restItems.forEach((item) => {
+        const qty = cart[item.id];
+        const line = item.price * qty;
+        sub += line;
+        lines.push(`• ${item.name} (${qty}) — ${formatIQD(line)}`);
+      });
+      const fee = Number(settings[rKey]?.fee || 0);
+      lines.push("");
+      lines.push(`التوصيل: ${fee === 0 ? "مجاني" : formatIQD(fee)}`);
+      lines.push(`*الإجمالي: ${formatIQD(sub + fee)}*`);
+      
+      const address = document.getElementById("customerAddress").value.trim();
+      const driver = document.getElementById("driverName").value.trim();
+      const time = document.getElementById("deliveryTime").value.trim();
+      const note = document.getElementById("customerNote").value.trim();
+
+      if (address) lines.push(`*العنوان / الموقع:* ${address}`);
+      if (driver) lines.push(`*اسم السائق:* ${driver}`);
+      if (time) lines.push(`*وقت التوصيل المقترح:* ${time}`);
+      if (note) lines.push(`*ملاحظات:* ${note}`);
+
+      const phone = (settings[rKey]?.whatsapp || RESTAURANTS[rKey].defaultPhone).replace(/[^0-9]/g, "");
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank");
+    }
+
+    function renderAll() {
+      renderMenu();
+      renderCart();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeRest = btn.dataset.rest;
+        renderMenu();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderMenu();
+    });
+
+    function openDrawer() {
+      document.getElementById("drawerBackdrop").style.display = "block";
+      document.getElementById("cartDrawer").style.display = "flex";
+    }
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop").style.display = "none";
+      document.getElementById("cartDrawer").style.display = "none";
+    }
+
+    document.getElementById("openCartBtn").addEventListener("click", openDrawer);
+    document.getElementById("closeCartBtn").addEventListener("click", closeDrawer);
+    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      document.getElementById("waYemenInput").value = settings.yemen.whatsapp;
+      document.getElementById("feeYemenInput").value = settings.yemen.fee;
+      document.getElementById("waKhalidiyaInput").value = settings.khalidiya.whatsapp;
+      document.getElementById("feeKhalidiyaInput").value = settings.khalidiya.fee;
+      document.getElementById("settingsModal").style.display = "flex";
+    });
+
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      document.getElementById("settingsModal").style.display = "none";
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      const wy = document.getElementById("waYemenInput").value.replace(/[^0-9]/g, "");
+      const wk = document.getElementById("waKhalidiyaInput").value.replace(/[^0-9]/g, "");
+      if (wy) settings.yemen.whatsapp = wy;
+      if (wk) settings.khalidiya.whatsapp = wk;
+      settings.yemen.fee = Math.max(0, Number(document.getElementById("feeYemenInput").value) || 0);
+      settings.khalidiya.fee = Math.max(0, Number(document.getElementById("feeKhalidiyaInput").value) || 0);
+      saveState();
+      renderCart();
+      document.getElementById("settingsModal").style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      
+      });
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
+
+whatsapp 07817306655
